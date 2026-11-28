@@ -1,85 +1,88 @@
+import Image from "next/image";
 import Link from "next/link";
+import { Plus_Jakarta_Sans, Noto_Sans_Devanagari } from "next/font/google";
 import { query } from "@/lib/db";
 import { loadCombos } from "@/lib/combos";
-import { POLICY_PAGES } from "@/lib/company";
+import { COMPANY, POLICY_PAGES } from "@/lib/company";
+
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["500", "600", "700", "800"], display: "swap" });
+const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["500", "700"], display: "swap" });
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "AptiX — Crack Competitive Exams with Smart Practice",
+  title: "AptiX — Crack your government exam, one topic at a time",
   description:
-    "AptiX helps students prepare for competitive exams with structured courses, AI-generated study material, and topic-wise practice tests with instant results.",
+    "AptiX gives SSC, Banking and Railways aspirants concept notes, formulas, worked examples and topic-wise practice tests in English and Hindi.",
 };
 
-const CONTACT_EMAIL = "techbytexsoftware@gmail.com";
+// Put the Play Store listing URL here once the app is live. While empty the
+// download buttons show "coming soon" instead of a dead link.
+const PLAY_STORE_URL = "";
 
 const NAV = [
+  { href: "#subjects", label: "Subjects" },
   { href: "#features", label: "Features" },
   { href: "#how-it-works", label: "How it works" },
-  { href: "#courses", label: "Courses" },
+  { href: "#pricing", label: "Pricing" },
   { href: "#faq", label: "FAQ" },
 ];
 
-const FEATURES = [
-  {
-    icon: "📚",
-    title: "Structured courses",
-    text: "Every course is broken into focused topics so you always know what to study next — no more guessing.",
-  },
-  {
-    icon: "✨",
-    title: "AI-generated study notes",
-    text: "Clear, exam-oriented notes for every topic, written to explain concepts quickly and help you revise faster.",
-  },
-  {
-    icon: "📝",
-    title: "Topic-wise practice tests",
-    text: "MCQ tests for each topic with instant scoring and explanations, so you learn from every mistake.",
-  },
-  {
-    icon: "📈",
-    title: "Progress tracking",
-    text: "See the topics you've completed, your test history, scores and time taken — all in one place.",
-  },
-  {
-    icon: "🔐",
-    title: "Password-free login",
-    text: "Sign in with your mobile number and a one-time code sent on WhatsApp. Nothing to remember, nothing to leak.",
-  },
-  {
-    icon: "💸",
-    title: "Affordable combos",
-    text: "Buy single courses or save more with combo bundles. Pay securely once, learn at your own pace.",
-  },
+const FALLBACK_SUBJECTS = [
+  { id: "q", title: "Quantitative Aptitude" },
+  { id: "r", title: "Reasoning" },
+  { id: "e", title: "English (Verbal Ability)" },
+  { id: "g", title: "General Awareness" },
 ];
 
+// Colour, faded glyph and sample topics for a subject, picked by title keyword
+// (same rules the mobile app uses).
+const SUBJECT_STYLES = [
+  { keys: ["quant", "math", "arithmetic", "numer"], color: "#1D5FD1", glyph: "%", chips: ["Percentage", "Profit & Loss", "Average", "Time & Work"] },
+  { keys: ["reasoning", "logical", "puzzle"], color: "#5B4BD5", glyph: "?", chips: ["Syllogism", "Series", "Coding-Decoding"] },
+  { keys: ["english", "verbal", "grammar", "vocab"], color: "#0F766E", glyph: "Aa", chips: ["Grammar", "Vocabulary", "Comprehension"] },
+  { keys: ["general awareness", "gk", "current affairs", "general knowledge"], color: "#CC470B", glyph: "GK", chips: ["Indian Polity", "History", "Geography"] },
+];
+
+function subjectStyle(title) {
+  const lower = String(title).toLowerCase();
+  return (
+    SUBJECT_STYLES.find((s) => s.keys.some((k) => lower.includes(k))) || {
+      color: "#16213A",
+      glyph: "★",
+      chips: [],
+    }
+  );
+}
+
+const FEATURES_LEARN = ["Learn", "Formulas", "Examples", "Tips"];
+
 const STEPS = [
-  { title: "Download & sign in", text: "Install the AptiX app and log in with the OTP sent to your WhatsApp." },
-  { title: "Pick your course", text: "Browse exam courses, preview topics, and unlock the ones you need." },
-  { title: "Learn topic by topic", text: "Read concise AI-crafted notes built around what actually gets asked." },
-  { title: "Practice & improve", text: "Take tests, review explanations, and watch your scores climb." },
+  { title: "Sign in with your number", text: "Enter your mobile number and get a one-time code on WhatsApp. No password to remember." },
+  { title: "Pick a subject, unlock it", text: "Open a subject to see its topics and price. Pay once with UPI, card, net banking or wallet." },
+  { title: "Learn, practise, test", text: "Read the topic, work through the examples, then take a practice set and check your result." },
 ];
 
 const FAQS = [
   {
-    q: "Who is AptiX for?",
-    a: "Students preparing for competitive and aptitude-based exams who want structured study material and plenty of practice in one app.",
+    q: "How do I sign in?",
+    a: "Enter your 10-digit mobile number in the app. We send a one-time code on WhatsApp, and you are signed in once you enter it. There is no password.",
   },
   {
-    q: "Do I need a password?",
-    a: "No. AptiX uses passwordless login — enter your mobile number and we send a one-time password (OTP) to your WhatsApp every time you sign in.",
+    q: "How do I pay?",
+    a: "Payments run through Razorpay and support UPI, debit and credit cards, net banking and wallets. Your card and UPI details are handled by Razorpay, not by AptiX.",
   },
   {
-    q: "How do payments work?",
-    a: "Courses and combos are paid once through a secure payment gateway. Your purchases appear in Purchase History inside the app.",
+    q: "Is the content available in Hindi?",
+    a: "Yes. Open any topic and switch between English and हिंदी. The language switch covers notes, formulas, examples, questions and explanations.",
   },
   {
-    q: "Can I use my account on multiple devices?",
-    a: "Paid courses may be limited to a single device to protect content. You can contact support if you change phones.",
+    q: "Can I use a course on another phone?",
+    a: "Paid courses may be tied to the device they were bought on, to protect the content. If you change phones, contact us and we will help you move your access.",
   },
   {
     q: "How do I delete my account?",
-    a: "You can delete your account and all associated data anytime from the app or by following the steps on our Delete Account page.",
+    a: "In the app, open Profile and choose Delete account, or follow the steps on our Delete Account page. Your account and data are removed within 7 days, and you can cancel the request before then.",
   },
 ];
 
@@ -87,9 +90,9 @@ async function getCatalog() {
   try {
     const [courses, combos] = await Promise.all([
       query(
-        `SELECT id, title, image, seo_description, tags, price,
+        `SELECT id, title, price,
            (SELECT COUNT(*) FROM topics t WHERE t.course_id = c.id AND t.content_status = 'ready') AS topic_count
-         FROM courses c WHERE c.status = 'published' ORDER BY c.created_at ASC LIMIT 6`
+         FROM courses c WHERE c.status = 'published' ORDER BY c.created_at ASC LIMIT 8`
       ),
       loadCombos({ publicOnly: true }),
     ]);
@@ -106,60 +109,103 @@ function formatPrice(value) {
   return `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 }
 
-function Logo({ light = false }) {
+function Logo({ size = 44, textClass = "text-ink" }) {
   return (
-    <Link href="/" className="flex items-center gap-2">
-      <div className="w-9 h-9 bg-indigo-500 rounded-xl flex items-center justify-center shadow-sm">
-        <span className="text-white font-black text-sm">A</span>
-      </div>
-      <span className={`font-black text-xl tracking-wide ${light ? "text-white" : "text-slate-900"}`}>APTIX</span>
+    <Link href="/" className="flex items-center gap-2.5">
+      <Image
+        src="/aptix-logo.png"
+        alt="AptiX logo"
+        width={size}
+        height={size}
+        className="rounded-[28%] bg-black object-contain"
+        style={{ width: size, height: size }}
+      />
+      <span className={`text-[22px] font-extrabold tracking-tight ${textClass}`}>AptiX</span>
     </Link>
   );
 }
 
-function SectionHeading({ eyebrow, title, text }) {
+function PlayIcon({ className = "" }) {
   return (
-    <div className="max-w-2xl mx-auto text-center mb-12">
-      <p className="text-indigo-600 font-bold text-sm uppercase tracking-widest mb-3">{eyebrow}</p>
-      <h2 className="text-slate-900 font-black text-3xl sm:text-4xl leading-tight">{title}</h2>
-      {text && <p className="text-slate-500 text-lg mt-4">{text}</p>}
-    </div>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M6 3.5 20 12 6 20.5z" />
+    </svg>
+  );
+}
+
+function Tick({ className = "" }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`mt-0.5 shrink-0 ${className}`}>
+      <path d="M5 12l5 5 9-10" />
+    </svg>
+  );
+}
+
+function DownloadButton({ className = "" }) {
+  const body = (
+    <>
+      <PlayIcon />
+      {PLAY_STORE_URL ? "Get it on Google Play" : "Google Play — coming soon"}
+    </>
+  );
+  const base = `inline-flex h-[58px] items-center justify-center gap-3 rounded-[18px] px-7 text-base font-extrabold ${className}`;
+  return PLAY_STORE_URL ? (
+    <a href={PLAY_STORE_URL} className={base}>
+      {body}
+    </a>
+  ) : (
+    <span className={`${base} cursor-default`}>{body}</span>
+  );
+}
+
+function Eyebrow({ children, dark = false }) {
+  return <p className={`text-sm font-extrabold uppercase tracking-[0.1em] ${dark ? "text-[#FFB48F]" : "text-brand"}`}>{children}</p>;
+}
+
+function SectionTitle({ children }) {
+  return (
+    <h2 className="mt-2.5 text-[clamp(30px,4vw,46px)] font-extrabold leading-[1.12] tracking-[-0.03em]">{children}</h2>
   );
 }
 
 function PhoneMockup() {
+  const rows = [
+    ["#1D5FD1", "Quantitative Aptitude"],
+    ["#5B4BD5", "Reasoning"],
+    ["#0F766E", "English (Verbal Ability)"],
+    ["#CC470B", "General Awareness"],
+  ];
   return (
-    <div className="relative mx-auto w-64 sm:w-72">
-      <div className="absolute -inset-6 bg-indigo-400/30 blur-3xl rounded-full" aria-hidden />
-      <div className="relative rounded-[2.5rem] border-[10px] border-slate-900 bg-white shadow-2xl overflow-hidden">
-        <div className="bg-indigo-600 px-5 pt-6 pb-5 text-white">
-          <p className="text-xs opacity-80">Welcome back 👋</p>
-          <p className="font-black text-lg">Keep your streak going</p>
-          <div className="mt-4 bg-white/15 rounded-xl p-3">
-            <div className="flex justify-between text-xs mb-2">
-              <span>Course progress</span>
-              <span className="font-bold">68%</span>
-            </div>
-            <div className="h-2 rounded-full bg-white/25">
-              <div className="h-2 rounded-full bg-white w-[68%]" />
-            </div>
-          </div>
+    <div className="mx-auto h-[600px] w-[300px] rounded-[46px] bg-[#0B1224] p-2.5 shadow-[0_40px_80px_rgba(0,0,0,0.4)]">
+      <div className="relative h-full w-full overflow-hidden rounded-[36px] bg-cream px-4 pt-5 text-ink">
+        <div className="flex items-center gap-2">
+          <Image src="/aptix-logo.png" alt="" width={30} height={30} className="rounded-[9px] bg-black object-contain" style={{ width: 30, height: 30 }} />
+          <span className="flex-1 text-sm font-extrabold">AptiX</span>
+          <span className="rounded-full bg-brand-tint px-2.5 py-1 text-[10.5px] font-extrabold text-brand">Combos</span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs font-extrabold text-white">C</span>
         </div>
-        <div className="p-4 space-y-3 bg-slate-50">
-          {[
-            ["Quantitative Aptitude", "Percentages", "92%"],
-            ["Logical Reasoning", "Blood Relations", "80%"],
-            ["Verbal Ability", "Synonyms", "75%"],
-          ].map(([course, topic, score]) => (
-            <div key={topic} className="bg-white rounded-xl p-3 shadow-sm flex items-center justify-between">
-              <div>
-                <p className="text-[10px] text-slate-400 font-semibold uppercase">{course}</p>
-                <p className="text-sm font-bold text-slate-800">{topic}</p>
-              </div>
-              <span className="text-xs font-black text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">{score}</span>
+        <div className="relative mt-3 h-[104px] overflow-hidden rounded-[20px] bg-ink">
+          <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-brand" />
+          <div className="absolute bottom-0 left-4 h-[34px] w-[30px] rounded-t-lg bg-[#34426A]" />
+          <div className="absolute bottom-0 left-[52px] h-14 w-[30px] rounded-t-lg bg-[#4A5A84]" />
+          <div className="absolute bottom-0 left-[88px] h-[78px] w-[30px] rounded-t-lg bg-[#7482A8]" />
+          <div className="absolute bottom-0 left-[124px] h-24 w-[30px] rounded-t-lg bg-white" />
+        </div>
+        <p className="mt-3.5 text-sm font-extrabold">Start preparing</p>
+        <div className="mt-2 flex flex-col gap-2">
+          {rows.map(([bg, name]) => (
+            <div key={name} className="flex h-[54px] items-center gap-2.5 rounded-2xl px-3 text-white" style={{ background: bg }}>
+              <span className="h-[30px] w-[30px] rounded-[10px] bg-white/20" />
+              <span className="flex-1 text-xs font-extrabold">{name}</span>
+              <span className="h-6 w-6 rounded-full bg-white" />
             </div>
           ))}
-          <div className="bg-indigo-600 text-white text-center text-sm font-bold rounded-xl py-3">Start Practice Test</div>
+        </div>
+        <div className="absolute inset-x-3 bottom-3 flex h-[46px] items-center justify-around rounded-[18px] bg-white shadow-[0_6px_18px_rgba(22,33,58,0.12)]">
+          <span className="rounded-xl bg-brand-tint px-3.5 py-1.5 text-[11px] font-extrabold text-brand">Home</span>
+          <span className="h-4 w-4 rounded-[5px] bg-[#D8CFC0]" />
+          <span className="h-4 w-4 rounded-[5px] bg-[#D8CFC0]" />
+          <span className="h-4 w-4 rounded-full bg-[#D8CFC0]" />
         </div>
       </div>
     </div>
@@ -168,24 +214,30 @@ function PhoneMockup() {
 
 export default async function Home() {
   const { courses, combos } = await getCatalog();
+  const subjects = courses.length > 0 ? courses : FALLBACK_SUBJECTS;
+  const paidPrices = courses.map((c) => Number(c.price)).filter((p) => p > 0);
+  const fromPrice = paidPrices.length > 0 ? Math.min(...paidPrices) : 0;
+  const bestSaving = combos.reduce((best, cb) => {
+    if (cb.original_price > cb.combo_price) {
+      return Math.max(best, Math.round(((cb.original_price - cb.combo_price) / cb.original_price) * 100));
+    }
+    return best;
+  }, 0);
 
   return (
-    <div id="top" className="min-h-screen bg-white text-slate-800">
+    <div id="top" className={`${jakarta.className} min-h-screen bg-cream text-ink`}>
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-white/85 backdrop-blur border-b border-gray-100">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <header className="sticky top-0 z-30 border-b border-sand/70 bg-cream/90 backdrop-blur">
+        <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-4 px-6 py-3.5">
           <Logo />
-          <nav className="hidden md:flex gap-8">
+          <nav aria-label="Sections" className="hidden gap-8 text-[15px] font-bold text-body md:flex">
             {NAV.map((n) => (
-              <a key={n.href} href={n.href} className="text-slate-500 text-sm font-semibold hover:text-indigo-600">
+              <a key={n.href} href={n.href} className="hover:text-brand">
                 {n.label}
               </a>
             ))}
           </nav>
-          <a
-            href="#download"
-            className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-4 py-2 rounded-xl transition-colors"
-          >
+          <a href="#download" className="flex h-[46px] items-center rounded-[14px] bg-ink px-5 text-[15px] font-extrabold text-white hover:bg-ink-soft">
             Get the app
           </a>
         </div>
@@ -193,165 +245,294 @@ export default async function Home() {
 
       <main>
         {/* Hero */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-indigo-50 via-white to-white">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 grid lg:grid-cols-2 gap-14 items-center">
-            <div className="text-center lg:text-left">
-              <span className="inline-block bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full mb-5">
-                Courses · AI notes · Practice tests
+        <section className="relative overflow-hidden bg-ink text-white">
+          <div className="absolute -right-36 -top-40 h-[560px] w-[560px] rounded-full bg-brand" aria-hidden />
+          <div className="absolute -bottom-36 -left-28 h-[360px] w-[360px] rounded-full border-2 border-[#34426A]" aria-hidden />
+          <div className="relative mx-auto flex max-w-[1180px] flex-wrap items-center gap-12 px-6 pb-20 pt-16 sm:pt-[72px]">
+            <div className="min-w-0 flex-[1_1_480px]">
+              <span className={`${devanagari.className} inline-block rounded-full bg-ink-soft px-4 py-2 text-sm font-bold text-[#FFD6BF]`}>
+                सरकारी नौकरी की तैयारी
               </span>
-              <h1 className="text-slate-900 font-black text-4xl sm:text-5xl lg:text-6xl leading-[1.1] tracking-tight">
-                Prepare smarter. <span className="text-indigo-600">Score higher.</span>
+              <h1 className="mt-5 text-[clamp(38px,5.4vw,66px)] font-extrabold leading-[1.06] tracking-[-0.03em]">
+                Crack your government exam, one topic at a time.
               </h1>
-              <p className="text-slate-500 text-lg sm:text-xl mt-6 max-w-xl mx-auto lg:mx-0">
-                AptiX is your pocket coach for competitive exams — structured courses, crisp AI-generated study
-                material and topic-wise tests that show you exactly where to improve.
+              <p className="mt-5 max-w-[520px] text-lg leading-relaxed text-[#C4CBDD]">
+                Concept notes, formulas, worked examples and practice tests in English and{" "}
+                <span className={`${devanagari.className} font-bold text-white`}>हिंदी</span>, built around how SSC, Banking and
+                Railways papers are asked.
               </p>
-              <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+              <div className="mt-8 flex flex-wrap gap-3.5">
+                <DownloadButton className="bg-accent text-ink" />
                 <a
-                  href="#download"
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-7 py-3.5 rounded-xl shadow-lg shadow-indigo-600/25 transition-colors"
+                  href="#how-it-works"
+                  className="inline-flex h-[58px] items-center rounded-[18px] border-2 border-[#4A5A84] px-7 text-base font-extrabold text-white hover:border-white/70"
                 >
-                  Start learning free
-                </a>
-                <a
-                  href="#courses"
-                  className="bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 font-bold px-7 py-3.5 rounded-xl transition-colors"
-                >
-                  Explore courses
+                  See how it works
                 </a>
               </div>
-              <div className="mt-10 flex justify-center lg:justify-start gap-8 text-left">
-                {[
-                  ["OTP", "secure login"],
-                  ["100%", "exam-focused"],
-                  ["0", "ads in app"],
-                ].map(([big, small]) => (
-                  <div key={small}>
-                    <p className="text-slate-900 font-black text-2xl">{big}</p>
-                    <p className="text-slate-400 text-sm">{small}</p>
-                  </div>
-                ))}
-              </div>
+              <p className="mt-5 text-sm text-[#AEB7CD]">
+                English and <span className={devanagari.className}>हिंदी</span> · One-time payment per course · No ads
+              </p>
             </div>
-            <PhoneMockup />
+            <div className="flex flex-[1_1_340px] justify-center">
+              <PhoneMockup />
+            </div>
+          </div>
+        </section>
+
+        {/* Built for */}
+        <section className="border-b border-sand bg-white">
+          <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-center gap-x-7 gap-y-3.5 px-6 py-7">
+            <span className="text-sm font-bold text-muted">Built for aspirants of</span>
+            {["SSC", "Banking", "Railways", "Police", "Defence"].map((x, i) => (
+              <span key={x} className="flex items-center gap-7">
+                {i > 0 && <span className="text-xl font-extrabold text-[#D8CFC0]">·</span>}
+                <span className="text-xl font-extrabold">{x}</span>
+              </span>
+            ))}
+          </div>
+        </section>
+
+        {/* Subjects */}
+        <section id="subjects" className="scroll-mt-20">
+          <div className="mx-auto max-w-[1180px] px-6 py-[88px]">
+            <div className="max-w-[640px]">
+              <Eyebrow>Subjects</Eyebrow>
+              <SectionTitle>Every subject, every topic explained.</SectionTitle>
+              <p className="mt-3.5 text-[17px] leading-relaxed text-body">
+                Start with the subjects government exams test most. Each one is split into topics you can finish one at a
+                time.
+              </p>
+            </div>
+            <div className="mt-11 flex flex-wrap gap-[18px]">
+              {subjects.map((c) => {
+                const st = subjectStyle(c.title);
+                return (
+                  <div
+                    key={c.id}
+                    className="relative min-h-[260px] flex-[1_1_260px] overflow-hidden rounded-[30px] p-7 text-white"
+                    style={{ background: st.color }}
+                  >
+                    <span className="absolute -top-8 right-1 text-[150px] font-extrabold leading-none opacity-[0.14]" aria-hidden>
+                      {st.glyph}
+                    </span>
+                    <h3 className="relative text-2xl font-extrabold tracking-tight">{c.title}</h3>
+                    {c.topic_count !== undefined && (
+                      <p className="relative mt-1 text-sm font-semibold opacity-90">{Number(c.topic_count)} topics</p>
+                    )}
+                    <div className="relative mt-4 flex flex-wrap gap-2">
+                      {st.chips.map((t) => (
+                        <span key={t} className="rounded-full bg-white/20 px-3 py-1.5 text-[13px] font-bold">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
 
         {/* Features */}
-        <section id="features" className="scroll-mt-20 py-20 px-4 sm:px-6">
-          <div className="max-w-6xl mx-auto">
-            <SectionHeading
-              eyebrow="Why AptiX"
-              title="Everything you need to crack the exam"
-              text="One app that combines learning, practice and progress tracking — built for focused preparation."
-            />
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {FEATURES.map((f) => (
-                <div
-                  key={f.title}
-                  className="rounded-2xl border border-slate-100 bg-white p-6 hover:shadow-lg hover:border-indigo-100 transition-all"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-2xl mb-4">
-                    {f.icon}
+        <section id="features" className="scroll-mt-20 bg-white">
+          <div className="mx-auto max-w-[1180px] px-6 py-[88px]">
+            <div className="max-w-[680px]">
+              <Eyebrow>Features</Eyebrow>
+              <SectionTitle>Everything for one topic, in one place.</SectionTitle>
+            </div>
+            <div className="mt-11 flex flex-wrap gap-[18px]">
+              {/* Learn */}
+              <div className="box-border flex-[1_1_360px] rounded-[30px] bg-cream p-[30px]">
+                <h3 className="text-[22px] font-extrabold tracking-tight">Concepts in simple words</h3>
+                <p className="mt-2 text-[15.5px] leading-relaxed text-body">
+                  Every topic opens with a plain definition, a real-life example, key points and a visual, before any formula
+                  appears.
+                </p>
+                <div className="mt-6 rounded-[22px] border border-sand bg-white p-[18px]">
+                  <div className="flex border-b-2 border-sand">
+                    {FEATURES_LEARN.map((t, i) => (
+                      <span
+                        key={t}
+                        className={`-mb-0.5 flex-1 py-2.5 text-center text-[13px] ${
+                          i === 0 ? "border-b-[3px] border-brand font-extrabold text-brand" : "font-bold text-body"
+                        }`}
+                      >
+                        {t}
+                      </span>
+                    ))}
                   </div>
-                  <h3 className="text-slate-900 font-bold text-lg mb-2">{f.title}</h3>
-                  <p className="text-slate-500 leading-relaxed">{f.text}</p>
+                  <p className="mt-3.5 text-[15px] font-extrabold">What is it?</p>
+                  <p className="mt-1 text-[13.5px] leading-relaxed text-body">
+                    Percentage is a way of saying &quot;out of 100&quot;. So 25% means 25 out of every 100.
+                  </p>
+                  <p className="mt-3 rounded-[14px] bg-brand-tint p-3 text-[13px] leading-normal">
+                    <span className="font-extrabold text-brand-dark">Real-life example. </span>A ₹800 shirt at 25% off saves you ₹200.
+                  </p>
                 </div>
-              ))}
+              </div>
+
+              {/* Practice */}
+              <div className="box-border flex-[1_1_360px] rounded-[30px] bg-cream p-[30px]">
+                <h3 className="text-[22px] font-extrabold tracking-tight">Practice with instant explanations</h3>
+                <p className="mt-2 text-[15.5px] leading-relaxed text-body">
+                  Answer a question and see right away whether it was correct, with the working shown step by step.
+                </p>
+                <div className="mt-6 rounded-[22px] border border-sand bg-white p-[18px]">
+                  <p className="text-[14.5px] font-extrabold leading-snug">
+                    A number is increased by 20%. If the original number was 240, what is the new value?
+                  </p>
+                  <div className="mt-3 flex flex-col gap-2">
+                    <p className="rounded-[14px] border-2 border-[#15803D] bg-[#DCF5E4] px-3 py-2.5 text-sm font-extrabold text-[#14532D]">B &nbsp; 288</p>
+                    <p className="rounded-[14px] border-2 border-[#B42318] bg-[#FDE4E1] px-3 py-2.5 text-sm font-extrabold text-[#7A1A12]">C &nbsp; 280</p>
+                  </div>
+                  <p className="mt-2.5 text-[13px] leading-normal text-body">20% of 240 = 48. New value = 240 + 48 = 288.</p>
+                </div>
+              </div>
+
+              {/* Language */}
+              <div className="box-border flex-[1_1_260px] rounded-[30px] bg-ink p-[30px] text-white">
+                <h3 className="text-[22px] font-extrabold tracking-tight">
+                  English and <span className={devanagari.className}>हिंदी</span>
+                </h3>
+                <p className="mt-2 text-[15.5px] leading-relaxed text-[#C4CBDD]">
+                  Switch language on any topic. Notes, formulas, questions and explanations are available in both.
+                </p>
+                <div className="mt-6 inline-flex gap-0.5 rounded-2xl bg-white p-1">
+                  <span className="flex h-[42px] items-center rounded-xl bg-brand px-5 text-sm font-extrabold text-white">English</span>
+                  <span className={`${devanagari.className} flex h-[42px] items-center rounded-xl px-5 text-[15px] font-bold text-body`}>हिंदी</span>
+                </div>
+              </div>
+
+              {/* Track */}
+              <div className="box-border flex-[1_1_260px] rounded-[30px] bg-cream p-[30px]">
+                <h3 className="text-[22px] font-extrabold tracking-tight">Track every test</h3>
+                <p className="mt-2 text-[15.5px] leading-relaxed text-body">
+                  See your score, accuracy and time after each practice set, and a history of every attempt.
+                </p>
+                <div className="mt-6 flex items-center gap-[18px]">
+                  <svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="72 percent score">
+                    <circle cx="48" cy="48" r="38" fill="none" stroke="#EAE3D8" strokeWidth="12" />
+                    <circle cx="48" cy="48" r="38" fill="none" stroke="#CC470B" strokeWidth="12" strokeLinecap="round" strokeDasharray="172 238.8" transform="rotate(-90 48 48)" />
+                    <text x="48" y="54" textAnchor="middle" fontSize="20" fontWeight="800" fill="#16213A">72%</text>
+                  </svg>
+                  <div>
+                    <p className="text-[22px] font-extrabold">18 / 25</p>
+                    <p className="text-[13px] text-muted">correct in a practice set</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Combo */}
+              <div className="box-border flex-[1_1_260px] rounded-[30px] bg-brand-tint p-[30px]">
+                <h3 className="text-[22px] font-extrabold tracking-tight">Bundle and save</h3>
+                <p className="mt-2 text-[15.5px] leading-relaxed text-body">
+                  Buy courses together as a combo. One payment unlocks every course in the bundle at a lower price.
+                </p>
+                <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-extrabold text-brand">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="4" y="9" width="16" height="11" rx="1" />
+                    <path d="M12 9v11M3 9h18M12 9c-3 0-5-1-5-3s3-2 5 3c2-5 5-5 5-3s-2 3-5 3" />
+                  </svg>
+                  Combo offers
+                </span>
+              </div>
             </div>
           </div>
         </section>
 
         {/* How it works */}
-        <section id="how-it-works" className="scroll-mt-20 py-20 px-4 sm:px-6 bg-slate-50">
-          <div className="max-w-6xl mx-auto">
-            <SectionHeading eyebrow="How it works" title="From download to top score in 4 steps" />
-            <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <section id="how-it-works" className="scroll-mt-20 bg-ink text-white">
+          <div className="mx-auto max-w-[1180px] px-6 py-[88px]">
+            <div className="max-w-[640px]">
+              <Eyebrow dark>How it works</Eyebrow>
+              <SectionTitle>From first login to first test in minutes.</SectionTitle>
+            </div>
+            <ol className="mt-11 flex flex-wrap gap-[18px]">
               {STEPS.map((s, i) => (
-                <li key={s.title} className="bg-white rounded-2xl p-6 shadow-sm">
-                  <span className="w-10 h-10 rounded-full bg-indigo-600 text-white font-black flex items-center justify-center mb-4">
-                    {i + 1}
-                  </span>
-                  <h3 className="text-slate-900 font-bold text-lg mb-2">{s.title}</h3>
-                  <p className="text-slate-500">{s.text}</p>
+                <li key={s.title} className="box-border flex-[1_1_260px] rounded-[28px] bg-ink-soft p-7">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-xl font-extrabold text-ink">{i + 1}</span>
+                  <h3 className="mt-[18px] text-[21px] font-extrabold">{s.title}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#C4CBDD]">{s.text}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        {/* Courses */}
-        <section id="courses" className="scroll-mt-20 py-20 px-4 sm:px-6">
-          <div className="max-w-6xl mx-auto">
-            <SectionHeading
-              eyebrow="Courses"
-              title="Popular courses on AptiX"
-              text="Pick a course to get topic-wise notes and practice tests. More courses are added regularly."
-            />
-            {courses.length > 0 ? (
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {courses.map((c) => (
-                  <div key={c.id} className="rounded-2xl border border-slate-100 overflow-hidden bg-white flex flex-col">
-                    <div className="aspect-[16/9] bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center">
-                      {c.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={c.image} alt={c.title} className="w-full h-full object-cover" />
-                      ) : (
-                        <span className="text-white/90 font-black text-4xl">{c.title.charAt(0)}</span>
-                      )}
-                    </div>
-                    <div className="p-5 flex flex-col flex-1">
-                      <h3 className="text-slate-900 font-bold text-lg">{c.title}</h3>
-                      {c.seo_description && (
-                        <p className="text-slate-500 text-sm mt-2 line-clamp-3">{c.seo_description}</p>
-                      )}
-                      <div className="mt-auto pt-4 flex items-center justify-between">
-                        <span className="text-slate-400 text-sm">{Number(c.topic_count)} topics</span>
-                        <span className="text-indigo-600 font-black">{formatPrice(c.price)}</span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+        {/* Pricing */}
+        <section id="pricing" className="scroll-mt-20">
+          <div className="mx-auto max-w-[1180px] px-6 py-[88px]">
+            <div className="max-w-[640px]">
+              <Eyebrow>Pricing</Eyebrow>
+              <SectionTitle>Pay once per course. Bundle to save.</SectionTitle>
+              <p className="mt-3.5 text-[17px] leading-relaxed text-body">
+                No subscription. Choose only the subjects you need, or take a combo for a lower total.
+              </p>
+            </div>
+            <div className="mt-11 flex flex-wrap gap-[18px]">
+              <div className="box-border flex-[1_1_320px] rounded-[30px] border border-sand bg-white p-8">
+                <p className="text-sm font-extrabold uppercase text-muted">Single course</p>
+                <p className="mt-2.5 text-[40px] font-extrabold tracking-tight">{fromPrice > 0 ? `From ${formatPrice(fromPrice)}` : "One-time price"}</p>
+                <p className="text-sm text-muted">one-time, per course</p>
+                <ul className="mt-6 flex flex-col gap-3 text-[15.5px]">
+                  {["All topics of the subject", "Notes, formulas and worked examples", "Practice MCQs with explanations", "English and हिंदी"].map((x) => (
+                    <li key={x} className="flex gap-2.5">
+                      <Tick className="text-[#15803D]" />
+                      {x}
+                    </li>
+                  ))}
+                </ul>
               </div>
-            ) : (
-              <p className="text-center text-slate-400">New courses are launching soon. Download the app to get notified.</p>
-            )}
+              <div className="box-border flex-[1_1_320px] rounded-[30px] bg-brand p-8 text-white">
+                <p className="text-sm font-extrabold uppercase text-[#FFE4D6]">Combo bundle</p>
+                <p className="mt-2.5 text-[40px] font-extrabold tracking-tight">{bestSaving > 0 ? `Save up to ${bestSaving}%` : "Save with combos"}</p>
+                <p className="text-sm text-[#FFE4D6]">when you buy courses together</p>
+                <ul className="mt-6 flex flex-col gap-3 text-[15.5px]">
+                  {["Several courses, one payment", "Lower total than buying one by one", "Every course in the bundle unlocks together", "Paid securely through Razorpay"].map((x) => (
+                    <li key={x} className="flex gap-2.5">
+                      <Tick />
+                      {x}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
 
             {combos.length > 0 && (
-              <div className="mt-14 rounded-3xl bg-indigo-600 text-white p-8 sm:p-10">
-                <h3 className="font-black text-2xl mb-2">Save more with combos</h3>
-                <p className="text-indigo-100 mb-6">Bundle multiple courses together at a special price.</p>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {combos.map((cb) => (
-                    <div key={cb.id} className="bg-white/10 rounded-2xl p-5">
-                      <p className="text-indigo-100 text-sm font-semibold">{cb.label || `${cb.course_count}-Course Combo`}</p>
-                      <p className="mt-1">
-                        <span className="font-black text-3xl">{formatPrice(cb.combo_price)}</span>
-                        {cb.original_price > cb.combo_price && (
-                          <span className="text-indigo-200 line-through text-sm ml-2">{formatPrice(cb.original_price)}</span>
-                        )}
-                      </p>
-                      <p className="text-indigo-200 text-xs mt-2">{cb.courses.map((x) => x.title).join(" · ")}</p>
-                    </div>
-                  ))}
-                </div>
+              <div className="mt-[18px] grid gap-[18px] sm:grid-cols-2 lg:grid-cols-3">
+                {combos.map((cb) => (
+                  <div key={cb.id} className="rounded-[26px] border border-sand bg-white p-6">
+                    <p className="text-sm font-extrabold text-brand">{cb.label || `${cb.course_count}-course combo`}</p>
+                    <p className="mt-1.5">
+                      <span className="text-[30px] font-extrabold">{formatPrice(cb.combo_price)}</span>
+                      {cb.original_price > cb.combo_price && (
+                        <span className="ml-2 text-sm text-muted line-through">{formatPrice(cb.original_price)}</span>
+                      )}
+                    </p>
+                    <p className="mt-2 text-[13px] leading-normal text-body">{cb.courses.map((x) => x.title).join(" · ")}</p>
+                  </div>
+                ))}
               </div>
             )}
           </div>
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="scroll-mt-20 py-20 px-4 sm:px-6 bg-slate-50">
-          <div className="max-w-3xl mx-auto">
-            <SectionHeading eyebrow="FAQ" title="Frequently asked questions" />
-            <div className="space-y-3">
+        <section id="faq" className="scroll-mt-20 bg-white">
+          <div className="mx-auto max-w-[860px] px-6 py-[88px]">
+            <Eyebrow>FAQ</Eyebrow>
+            <SectionTitle>Questions, answered.</SectionTitle>
+            <div className="mt-9 flex flex-col gap-3">
               {FAQS.map((f) => (
-                <details key={f.q} className="group bg-white rounded-2xl p-5 shadow-sm">
-                  <summary className="cursor-pointer list-none flex justify-between items-center font-bold text-slate-900">
+                <details key={f.q} className="group rounded-[22px] bg-cream px-6 py-5">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-extrabold [&::-webkit-details-marker]:hidden">
                     {f.q}
-                    <span className="text-indigo-600 text-xl transition-transform group-open:rotate-45">+</span>
+                    <span className="text-[26px] leading-none text-brand transition-transform group-open:rotate-45" aria-hidden>
+                      +
+                    </span>
                   </summary>
-                  <p className="text-slate-500 mt-3 leading-relaxed">{f.a}</p>
+                  <p className="mt-2.5 text-[15.5px] leading-[1.65] text-body">{f.a}</p>
                 </details>
               ))}
             </div>
@@ -359,119 +540,49 @@ export default async function Home() {
         </section>
 
         {/* Download CTA */}
-        <section id="download" className="scroll-mt-20 py-20 px-4 sm:px-6">
-          <div className="max-w-5xl mx-auto rounded-3xl bg-slate-900 px-6 py-14 sm:px-14 text-center relative overflow-hidden">
-            <div className="absolute -top-24 -right-24 w-72 h-72 bg-indigo-500/40 blur-3xl rounded-full" aria-hidden />
-            <h2 className="relative text-white font-black text-3xl sm:text-4xl">Your exam prep starts today</h2>
-            <p className="relative text-slate-300 text-lg mt-4 max-w-xl mx-auto">
-              Download the AptiX app, sign in with your mobile number and start your first practice test in minutes.
-            </p>
-            <div className="relative mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-              <span className="bg-white text-slate-900 font-bold px-7 py-3.5 rounded-xl">▶ Google Play — coming soon</span>
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                className="border border-white/25 hover:border-white/60 text-white font-bold px-7 py-3.5 rounded-xl transition-colors"
-              >
-                Contact us
-              </a>
+        <section id="download" className="relative scroll-mt-20 overflow-hidden bg-brand text-white">
+          <div className="absolute -right-28 -top-28 h-[420px] w-[420px] rounded-full border-2 border-white/30" aria-hidden />
+          <div className="relative mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-7 px-6 py-20">
+            <div className="flex-[1_1_440px]">
+              <h2 className="text-[clamp(30px,4.4vw,52px)] font-extrabold leading-[1.1] tracking-[-0.03em]">Start your preparation today.</h2>
+              <p className="mt-3.5 text-[17px] leading-relaxed text-[#FFE4D6]">Download AptiX and open your first topic in minutes.</p>
             </div>
+            <DownloadButton className="bg-ink text-white" />
           </div>
         </section>
       </main>
 
       {/* Footer */}
-      <footer className="relative overflow-hidden bg-slate-950 text-slate-400">
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[320px] bg-indigo-600/20 blur-3xl rounded-full" aria-hidden />
-
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-10">
-          <div className="grid gap-12 md:grid-cols-12">
-            <div className="md:col-span-5">
-              <Logo light />
-              <p className="text-sm leading-relaxed mt-5 max-w-sm">
-                AptiX helps students crack competitive exams with structured courses, AI-generated study notes and
-                topic-wise practice tests — all in one app.
+      <footer className="bg-[#0F1730] text-[#C4CBDD]">
+        <div className="mx-auto max-w-[1180px] px-6 pb-10 pt-12">
+          <div className="flex flex-wrap justify-between gap-8">
+            <div className="max-w-[380px] flex-[1_1_280px]">
+              <Logo size={40} textClass="text-white" />
+              <p className="mt-3.5 text-[14.5px] leading-relaxed">
+                Courses, notes and practice tests for government exam preparation.
               </p>
-              <div className="flex flex-wrap gap-2 mt-6">
-                {["🔐 WhatsApp OTP login", "🚫 No ads", "💳 Secure payments"].map((t) => (
-                  <span key={t} className="text-xs font-semibold bg-white/5 border border-white/10 text-slate-300 px-3 py-1.5 rounded-full">
-                    {t}
-                  </span>
-                ))}
-              </div>
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                className="inline-flex items-center gap-3 mt-7 group"
-              >
-                <span className="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center group-hover:bg-indigo-500 group-hover:text-white transition-colors">
-                  ✉
-                </span>
-                <span>
-                  <span className="block text-[11px] uppercase tracking-widest text-slate-500">Need help?</span>
-                  <span className="block text-sm font-semibold text-white group-hover:text-indigo-300 transition-colors break-all">
-                    {CONTACT_EMAIL}
-                  </span>
-                </span>
+              <a href={`mailto:${COMPANY.email}`} className="mt-5 inline-block break-all text-sm font-semibold text-white hover:text-accent">
+                {COMPANY.email}
               </a>
             </div>
-
-            <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
-              <div>
-                <p className="text-white font-bold text-sm mb-4">Explore</p>
-                <ul className="space-y-3 text-sm">
-                  {NAV.map((n) => (
-                    <li key={n.href}>
-                      <a href={n.href} className="hover:text-white transition-colors">
-                        {n.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <p className="text-white font-bold text-sm mb-4">Courses</p>
-                <ul className="space-y-3 text-sm">
-                  {courses.length > 0 ? (
-                    courses.slice(0, 5).map((c) => (
-                      <li key={c.id}>
-                        <a href="#courses" className="hover:text-white transition-colors line-clamp-1">
-                          {c.title}
-                        </a>
-                      </li>
-                    ))
-                  ) : (
-                    <li>Coming soon</li>
-                  )}
-                </ul>
-              </div>
-              <div className="col-span-2 sm:col-span-1">
-                <p className="text-white font-bold text-sm mb-4">Policies</p>
-                <ul className="space-y-3 text-sm">
-                  {POLICY_PAGES.map(({ href, label }) => (
-                    <li key={href}>
-                      <Link href={href} className="hover:text-white transition-colors">
-                        {label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+            <ul className="flex max-w-[520px] flex-wrap content-start gap-x-9 gap-y-3 text-[14.5px] font-semibold">
+              {POLICY_PAGES.map(({ href, label }) => (
+                <li key={href}>
+                  <Link href={href} className="inline-block min-h-8 hover:text-white">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-
-          <div className="mt-14 pt-6 border-t border-white/10 flex flex-col-reverse sm:flex-row items-center justify-between gap-4 text-xs">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-ink-soft pt-5 text-[13px] text-[#9AA4BC]">
             <p>
-              © {new Date().getFullYear()} AptiX by <span className="text-slate-300 font-semibold">TechByteX</span>. All
+              © {new Date().getFullYear()} AptiX by <span className="font-semibold text-[#C4CBDD]">{COMPANY.legalName}</span>. All
               rights reserved.
             </p>
-            <div className="flex items-center gap-5">
-              <span>Made with ❤️ in India</span>
-              <a
-                href="#top"
-                className="inline-flex items-center gap-1.5 font-semibold text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-3 py-1.5 rounded-full transition-colors"
-              >
-                ↑ Back to top
-              </a>
-            </div>
+            <a href="#top" className="font-semibold hover:text-white">
+              Back to top
+            </a>
           </div>
         </div>
       </footer>
