@@ -577,8 +577,18 @@ export default async function Home() {
           </div>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-ink-soft pt-5 text-[13px] text-[#9AA4BC]">
             <p>
-              © {new Date().getFullYear()} AptiX by <span className="font-semibold text-[#C4CBDD]">{COMPANY.legalName}</span>. All
-              rights reserved.
+              © {new Date().getFullYear()} AptiX. Operated by{" "}
+              <span className="font-semibold text-[#C4CBDD]">{COMPANY.operator}</span>
+              {" · "}Developed by{" "}
+              <a
+                href={COMPANY.developerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#C4CBDD] underline-offset-2 hover:text-white hover:underline"
+              >
+                {COMPANY.developer}
+              </a>
+              . All rights reserved.
             </p>
             <a href="#top" className="font-semibold hover:text-white">
               Back to top

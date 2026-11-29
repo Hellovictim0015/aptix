@@ -68,7 +68,11 @@ export default function LegalPageLayout({ title, updatedAt, intro, currentPath, 
       </div>
 
       <footer className="max-w-5xl mx-auto px-4 sm:px-6 pb-10 text-slate-400 text-xs">
-        © {new Date().getFullYear()} {COMPANY.app} by {COMPANY.legalName}. All rights reserved.
+        © {new Date().getFullYear()} {COMPANY.app}. Operated by {COMPANY.operator} · Developed by{" "}
+        <a href={COMPANY.developerUrl} target="_blank" rel="noopener noreferrer" className="font-semibold hover:text-slate-600 hover:underline">
+          {COMPANY.developer}
+        </a>
+        . All rights reserved.
       </footer>
     </div>
   );

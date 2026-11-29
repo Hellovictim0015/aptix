@@ -14,7 +14,7 @@ export default function AboutUsPage() {
       title="About Us"
       updatedAt={POLICY_UPDATED}
       currentPath="/about-us"
-      intro={`${COMPANY.app} is an exam-preparation app owned and operated by ${COMPANY.legalName}. We help students preparing for government and competitive exams learn one topic at a time and practise with confidence.`}
+      intro={`${COMPANY.app} is an exam-preparation app operated by ${COMPANY.operator} and developed by ${COMPANY.developer}. We help students preparing for government and competitive exams learn one topic at a time and practise with confidence.`}
     >
       <Section title="What we do">
         <p>
@@ -68,7 +68,10 @@ export default function AboutUsPage() {
       <Section title="Business details">
         <Bullets
           items={[
-            `Business name: ${COMPANY.legalName}`,
+            `Operated by: ${COMPANY.operator}`,
+            <>
+              Developed by: <A href={COMPANY.developerUrl}>{COMPANY.developer}</A>
+            </>,
             `Product: ${COMPANY.app} — exam-preparation courses and practice tests (mobile app and website)`,
             ...(COMPANY.address ? [`Registered address: ${COMPANY.address}`] : []),
           ]}

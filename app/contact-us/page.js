@@ -13,7 +13,7 @@ export default function ContactUsPage() {
       title="Contact Us"
       updatedAt={POLICY_UPDATED}
       currentPath="/contact-us"
-      intro={`${COMPANY.app} is owned and operated by ${COMPANY.legalName}. We are happy to help with login, course access, payments, refunds and account deletion.`}
+      intro={`${COMPANY.app} is operated by ${COMPANY.operator} and developed by ${COMPANY.developer}. We are happy to help with login, course access, payments, refunds and account deletion.`}
     >
       <Section title="Support">
         <ContactDetails subject="AptiX support" />
@@ -23,7 +23,10 @@ export default function ContactUsPage() {
       <Section title="Business details">
         <Bullets
           items={[
-            `Business name: ${COMPANY.legalName}`,
+            `Operated by: ${COMPANY.operator}`,
+            <>
+              Developed by: <A href={COMPANY.developerUrl}>{COMPANY.developer}</A>
+            </>,
             `Product: ${COMPANY.app} — exam-preparation courses and practice tests (mobile app and website)`,
             ...(COMPANY.address ? [`Registered address: ${COMPANY.address}`] : []),
             ...(COMPANY.grievanceOfficer ? [`Grievance officer: ${COMPANY.grievanceOfficer}`] : []),
