@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Plus_Jakarta_Sans, Noto_Sans_Devanagari } from "next/font/google";
 import { query } from "@/lib/db";
 import { loadCombos } from "@/lib/combos";
-import { COMPANY, POLICY_PAGES } from "@/lib/company";
+import { COMPANY, PLAY_STORE_URL, POLICY_PAGES } from "@/lib/company";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["500", "600", "700", "800"], display: "swap" });
 const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["500", "700"], display: "swap" });
@@ -15,10 +15,6 @@ export const metadata = {
   description:
     "AptiX gives SSC, Banking and Railways aspirants concept notes, formulas, worked examples and topic-wise practice tests in English and Hindi.",
 };
-
-// Put the Play Store listing URL here once the app is live. While empty the
-// download buttons show "coming soon" instead of a dead link.
-const PLAY_STORE_URL = "";
 
 const NAV = [
   { href: "#subjects", label: "Subjects" },
@@ -145,12 +141,12 @@ function DownloadButton({ className = "" }) {
   const body = (
     <>
       <PlayIcon />
-      {PLAY_STORE_URL ? "Get it on Google Play" : "Google Play — coming soon"}
+      Get it on Google Play
     </>
   );
   const base = `inline-flex h-[58px] items-center justify-center gap-3 rounded-[18px] px-7 text-base font-extrabold ${className}`;
   return PLAY_STORE_URL ? (
-    <a href={PLAY_STORE_URL} className={base}>
+    <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className={base}>
       {body}
     </a>
   ) : (
@@ -237,7 +233,11 @@ export default async function Home() {
               </a>
             ))}
           </nav>
-          <a href="#download" className="flex h-[46px] items-center rounded-[14px] bg-ink px-5 text-[15px] font-extrabold text-white hover:bg-ink-soft">
+          <a
+            href={PLAY_STORE_URL || "#download"}
+            {...(PLAY_STORE_URL ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            className="flex h-[46px] items-center rounded-[14px] bg-ink px-5 text-[15px] font-extrabold text-white hover:bg-ink-soft"
+          >
             Get the app
           </a>
         </div>

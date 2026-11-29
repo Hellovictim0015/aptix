@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { COMPANY, POLICY_PAGES } from "@/lib/company";
 
@@ -7,9 +8,14 @@ export default function LegalPageLayout({ title, updatedAt, intro, currentPath, 
       <header className="bg-white border-b border-gray-100">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center">
-              <span className="text-white font-black text-xs">A</span>
-            </div>
+            <Image
+              src="/aptix-logo.png"
+              alt="AptiX logo"
+              width={36}
+              height={36}
+              className="rounded-[28%] bg-black object-contain"
+              style={{ width: 36, height: 36 }}
+            />
             <span className="text-slate-900 font-black text-lg tracking-wide">APTIX</span>
           </Link>
           <Link href="/policies" className="text-slate-500 text-sm font-semibold hover:text-indigo-600">
