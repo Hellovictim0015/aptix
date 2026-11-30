@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Plus_Jakarta_Sans, Noto_Sans_Devanagari } from "next/font/google";
 import { query } from "@/lib/db";
 import { loadCombos } from "@/lib/combos";
-import { COMPANY, PLAY_STORE_URL, POLICY_PAGES } from "@/lib/company";
+import { COMPANY, PLAY_STORE_URL, POLICY_PAGES, SITE_URL } from "@/lib/company";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["500", "600", "700", "800"], display: "swap" });
 const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["500", "700"], display: "swap" });
@@ -11,9 +11,16 @@ const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["500
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "AptiX — Crack your government exam, one topic at a time",
+  title: { absolute: "AptiX — Government Exam Preparation App for SSC, Banking & Railways" },
   description:
-    "AptiX gives SSC, Banking and Railways aspirants concept notes, formulas, worked examples and topic-wise practice tests in English and Hindi.",
+    "Prepare for SSC CGL, CHSL, Banking, Railways and Police exams with AptiX. Concept notes, formulas, worked examples and topic-wise practice MCQs for Quantitative Aptitude, Reasoning, English and General Awareness in English and Hindi.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    url: "/",
+    title: "AptiX — Crack your government exam, one topic at a time",
+    description:
+      "Concept notes, formulas, worked examples and practice tests for SSC, Banking and Railways exams, in English and Hindi.",
+  },
 };
 
 const NAV = [
@@ -80,7 +87,71 @@ const FAQS = [
     q: "How do I delete my account?",
     a: "In the app, open Profile and choose Delete account, or follow the steps on our Delete Account page. Your account and data are removed within 7 days, and you can cancel the request before then.",
   },
+  {
+    q: "Which exams can I prepare for with AptiX?",
+    a: "AptiX covers Quantitative Aptitude, Reasoning, English (Verbal Ability) and General Awareness, the subjects that appear in most SSC (CGL, CHSL, MTS), Banking (IBPS and SBI PO and Clerk), Railways (RRB NTPC, Group D) and State Police recruitment exams.",
+  },
+  {
+    q: "Is AptiX available in Hindi?",
+    a: "Yes. Every topic has notes, formulas, examples and MCQs in both English and हिंदी, so you can prepare in the language you are most comfortable with.",
+  },
 ];
+
+// Structured data so search engines can show rich results for the site, the
+// app and the FAQ.
+function buildJsonLd() {
+  const org = {
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: "AptiX",
+    url: SITE_URL,
+    logo: `${SITE_URL}/icon.png`,
+    founder: { "@type": "Person", name: COMPANY.operator },
+    parentOrganization: { "@type": "Organization", name: COMPANY.developer, url: COMPANY.developerUrl },
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: COMPANY.phone,
+      email: COMPANY.email,
+      contactType: "customer support",
+      areaServed: "IN",
+      availableLanguage: ["English", "Hindi"],
+    },
+  };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      org,
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: "AptiX",
+        inLanguage: ["en-IN", "hi-IN"],
+        publisher: { "@id": `${SITE_URL}/#organization` },
+      },
+      {
+        "@type": "MobileApplication",
+        name: "AptiX",
+        url: SITE_URL,
+        installUrl: PLAY_STORE_URL,
+        operatingSystem: "ANDROID",
+        applicationCategory: "EducationApplication",
+        description:
+          "Government exam preparation app with concept notes, formulas, worked examples and topic-wise practice tests in English and Hindi.",
+        inLanguage: ["en", "hi"],
+        publisher: { "@id": `${SITE_URL}/#organization` },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: FAQS.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+  };
+}
 
 async function getCatalog() {
   try {
@@ -222,6 +293,11 @@ export default async function Home() {
 
   return (
     <div id="top" className={`${jakarta.className} min-h-screen bg-cream text-ink`}>
+      <script
+        type="application/ld+json"
+        // Escape "<" so the JSON can never close the script tag early.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd()).replace(/</g, "\\u003c") }}
+      />
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-sand/70 bg-cream/90 backdrop-blur">
         <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-4 px-6 py-3.5">
@@ -302,6 +378,10 @@ export default async function Home() {
               <p className="mt-3.5 text-[17px] leading-relaxed text-body">
                 Start with the subjects government exams test most. Each one is split into topics you can finish one at a
                 time.
+              </p>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted">
+                Useful for SSC CGL, SSC CHSL, SSC MTS, IBPS and SBI PO and Clerk, RRB NTPC, RRB Group D and State Police
+                recruitment exams.
               </p>
             </div>
             <div className="mt-11 flex flex-wrap gap-[18px]">

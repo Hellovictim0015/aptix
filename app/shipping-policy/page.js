@@ -3,7 +3,8 @@ import { Section, Bullets, A, Callout, ContactDetails } from "@/components/Legal
 import { COMPANY, POLICY_UPDATED } from "@/lib/company";
 
 export const metadata = {
-  title: "Shipping & Delivery Policy — AptiX",
+  alternates: { canonical: "/shipping-policy" },
+  title: "Shipping & Delivery Policy",
   description: "AptiX sells digital courses only — how and when your purchase is delivered.",
 };
 

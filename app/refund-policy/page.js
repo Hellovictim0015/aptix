@@ -3,7 +3,8 @@ import { Section, Bullets, A, Callout, ContactDetails } from "@/components/Legal
 import { COMPANY, POLICY_UPDATED } from "@/lib/company";
 
 export const metadata = {
-  title: "Refund & Cancellation Policy — AptiX",
+  alternates: { canonical: "/refund-policy" },
+  title: "Refund & Cancellation Policy",
   description: "When AptiX course purchases can be refunded or cancelled, and how to request a refund.",
 };
 

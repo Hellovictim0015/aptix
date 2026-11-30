@@ -3,7 +3,8 @@ import { Section, Bullets, A, ContactDetails } from "@/components/LegalSection";
 import { COMPANY, POLICY_UPDATED } from "@/lib/company";
 
 export const metadata = {
-  title: "Privacy Policy — AptiX",
+  alternates: { canonical: "/privacy-policy" },
+  title: "Privacy Policy",
   description: "How AptiX collects, uses, shares and protects your data.",
 };
 

@@ -3,7 +3,8 @@ import { Section, Bullets, A, ContactDetails } from "@/components/LegalSection";
 import { COMPANY, POLICY_UPDATED } from "@/lib/company";
 
 export const metadata = {
-  title: "Terms & Conditions — AptiX",
+  alternates: { canonical: "/terms-and-conditions" },
+  title: "Terms & Conditions",
   description: "The terms that govern your use of the AptiX app, website, courses and payments.",
 };
 

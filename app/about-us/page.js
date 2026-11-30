@@ -3,7 +3,8 @@ import { Section, Bullets, A, ContactDetails } from "@/components/LegalSection";
 import { COMPANY, PLAY_STORE_URL, POLICY_UPDATED } from "@/lib/company";
 
 export const metadata = {
-  title: "About Us — AptiX",
+  alternates: { canonical: "/about-us" },
+  title: "About Us",
   description:
     "AptiX is an exam-preparation app by TechByteX with concept notes, formulas, worked examples and practice tests in English and Hindi.",
 };

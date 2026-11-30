@@ -3,7 +3,8 @@ import { Section, Bullets, A, ContactDetails } from "@/components/LegalSection";
 import { COMPANY, POLICY_UPDATED } from "@/lib/company";
 
 export const metadata = {
-  title: "Contact Us — AptiX",
+  alternates: { canonical: "/contact-us" },
+  title: "Contact Us",
   description: "Get help with your AptiX account, courses or payments.",
 };
 

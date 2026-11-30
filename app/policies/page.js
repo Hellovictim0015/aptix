@@ -3,7 +3,8 @@ import LegalPageLayout from "@/components/LegalPageLayout";
 import { COMPANY, POLICY_PAGES, POLICY_UPDATED } from "@/lib/company";
 
 export const metadata = {
-  title: "Policies — AptiX",
+  alternates: { canonical: "/policies" },
+  title: "Policies",
   description: "Privacy policy, terms, refund & cancellation, delivery, account deletion and contact details for AptiX.",
 };
 

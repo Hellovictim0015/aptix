@@ -3,7 +3,8 @@ import { Section, Bullets, A, Callout, ContactDetails } from "@/components/Legal
 import { COMPANY, POLICY_UPDATED } from "@/lib/company";
 
 export const metadata = {
-  title: "Delete Your Account — AptiX",
+  alternates: { canonical: "/delete-account" },
+  title: "Delete Your Account",
   description: "Step-by-step guide to request permanent deletion of your AptiX account and data (completed within 7 days).",
 };
 
